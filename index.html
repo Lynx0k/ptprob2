@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,
+               initial-scale=1,
+               viewport-fit=cover">
+
+  <title>Morse Code Translator</title>
+
+  <style>
+    :root {
+      --bg-main: #05060a;
+      --border-metal: #8f9a96;
+      --accent: #ffb347;
+      --accent-soft: #ffdd99;
+      --accent-strong: #ff8c00;
+      --text-main: #f2f2f2;
+      --text-dim: #a9b0aa;
+      --btn-border: #7f8a84;
+      --textarea-bg: #05060a;
+      --textarea-border: #3a4240;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
+    }
+
+    body {
+      padding:
+        env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overflow: hidden;
+    }
+
+    .app-root {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+    }
+
+    .toolbar-box {
+      background:
+        linear-gradient(to bottom,
+          #3b433f,
+          #2e3834);
+      border-radius: 8px;
+      border: 1px solid var(--border-metal);
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, .7),
+        0 4px 10px rgba(0, 0, 0, .7);
+      padding: 10px;
+    }
+
+    .toolbar-box.left {
+      flex: 1.4;
+    }
+
+    .toolbar-box.right {
+      flex: .9;
+    }
+
+    .toolbar-box-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      min-width: 120px;
+    }
+
+    .control-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: .12em;
+      user-select: none;
+    }
+
+    .control-row input[type=number] {
+      width: 80px;
+      max-width: 100%;
+      padding: 7px 10px;
+      background: #10141a;
+      color: var(--accent-soft);
+      border: 1px solid #8f9a96;
+      border-radius: 4px;
+    }
+
+    .control-row input[type=number]:focus {
+      outline: none;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 220px;
+      color: var(--text-dim);
+      font-size: 11px;
+      user-select: none;
+    }
+
+    .slider-row label {
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .slider-row input[type=range] {
+      flex: 1;
+    }
+
+    .slider-value {
+      min-width: 50px;
+      text-align: right;
+      color: var(--accent-soft);
+    }
+
+    input[type=range] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #101010;
+      touch-action: pan-y;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1px solid #000;
+      cursor: pointer;
+      box-shadow:
+        0 0 4px rgba(255, 140, 0, .8),
+        0 0 0 1px rgba(0, 0, 0, .8);
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1px solid #000;
+      cursor: pointer;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--btn-border);
+      color: var(--text-main);
+      background:
+        linear-gradient(to bottom,
+          #4a5450,
+          #2f3533);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .btn:hover {
+      background:
+        linear-gradient(to bottom,
+          #596460,
+          #383f3d);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      border-color: var(--accent);
+      background:
+        linear-gradient(to bottom,
+          #ffb347,
+          #c77a1f);
+      color: #20160a;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background:
+        linear-gradient(to bottom,
+          #ffd18a,
+          #d8892a);
+    }
+
+    .btn-icon {
+      font-size: 14px;
+    }
+
+    .led-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 170px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #8f9a96;
+      background: #10141a;
+    }
+
+    .led-indicator {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: #3a2a10;
+    }
+
+    .led-indicator.on {
+      background: #ff8c00;
+      box-shadow:
+        0 0 6px rgba(255, 140, 0, .9),
+        0 0 15px rgba(255, 140, 0, .7);
+    }
+
+    .led-labels {
+      display: flex;
+      flex-direction: column;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .main-panels {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-metal);
+      background:
+        linear-gradient(to bottom,
+          #3b433f,
+          #2e3834);
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, .7),
+        0 4px 10px rgba(0, 0, 0, .7);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      color: var(--text-dim);
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .panel-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 220px;
+      resize: none;
+      overflow: auto;
+      border-radius: 6px;
+      border: 1px solid var(--textarea-border);
+      background: var(--textarea-bg);
+      color: var(--text-main);
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 24px;
+      line-height: 1.5;
+      caret-color: var(--accent-soft);
+      outline: none;
+    }
+
+    textarea::selection {
+      background: #980301;
+    }
+
+    .panel-footer {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ---------- TABLETS ---------- */
+    @media (max-width:1024px) {
+      .toolbar {
+        flex-direction: column;
+      }
+
+      .main-panels {
+        flex-direction: column;
+      }
+
+      .panel {
+        min-height: 40vh;
+      }
+    }
+
+    /* ---------- PHONES ---------- */
+    @media (max-width:768px) {
+      body {
+        overflow: auto;
+      }
+
+      .app-root {
+        padding: 8px;
+      }
+
+      .toolbar-box-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .control-row {
+        width: 100%;
+      }
+
+      .control-row label {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .slider-row {
+        min-width: auto;
+        width: 100%;
+      }
+
+      textarea {
+        font-size: 18px !important;
+      }
+
+      .led-box {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-root">
+
+    <!-- ========================================= -->
+    <!-- TOOLBAR -->
+    <!-- ========================================= -->
+
+    <div class="toolbar">
+
+      <!-- LEFT TOOLBAR -->
+
+      <div class="toolbar-box left">
+
+        <div class="toolbar-box-group">
+
+          <div class="control-row">
+            <label>
+              WPM
+              <input id="wpm" type="number" value="20" min="5" max="60">
+            </label>
+          </div>
+
+          <div class="control-row">
+            <label>
+              Freq Hz
+              <input id="freq" type="number" value="650" min="100" max="2000">
+            </label>
+          </div>
+
+          <div class="control-row">
+            <label>
+              Letter Gap
+              <input id="letterGap" type="number" value="1" min="0.7" max="10" step="0.1">
+            </label>
+          </div>
+
+          <div class="control-row">
+            <label>
+              Word Gap
+              <input id="wordGap" type="number" value="7" min="7" max="35">
+            </label>
+          </div>
+
+          <div class="slider-row">
+
+            <label for="volumeSlider">
+              Volume
+            </label>
+
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.30">
+
+            <div class="slider-value" id="volValue">
+              0.30
+            </div>
+
+          </div>
+
+          <div class="slider-row">
+
+            <label for="fontSlider">
+              Font Size
+            </label>
+
+            <input id="fontSlider" type="range" min="16" max="48" value="24">
+
+            <div class="slider-value" id="fontValue">
+              24px
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT TOOLBAR -->
+      <!-- FIXED: class="toolbar-box right" -->
+
+      <div class="toolbar-box right">
+
+        <div class="toolbar-box-group">
+
+          <button class="btn btn-primary" id="btnPlayPauseGlobal" type="button">
+
+            <span class="btn-icon">
+              ▶
+            </span>
+
+            Play
+
+          </button>
+
+          <button class="btn" id="btnStop" type="button">
+
+            <span class="btn-icon">
+              ■
+            </span>
+
+            Stop
+
+          </button>
+
+          <div class="led-box">
+
+            <div class="led-indicator" id="led">
+            </div>
+
+            <div class="led-labels">
+
+              <span>
+                <strong>KEY</strong>
+                Down Indicator
+              </span>
+
+              <span>
+                CW Tone Playback
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MAIN PANELS -->
+    <!-- ========================================= -->
+
+    <div class="main-panels">
+
+      <!-- ========================================= -->
+      <!-- TEXT PANEL -->
+      <!-- ========================================= -->
+
+      <section class="panel" id="panelText">
+
+        <div class="panel-header">
+
+          <div class="panel-title">
+            Characters
+          </div>
+
+          <div class="panel-buttons">
+
+            <button class="btn" id="importText" type="button">
+              Import Text
+            </button>
+
+            <button class="btn" id="exportTextBtn" type="button">
+              Export Text
+            </button>
+
+          </div>
+
+        </div>
+
+        <textarea id="textArea" spellcheck="false" placeholder="Enter text here..."></textarea>
+
+        <div class="panel-footer">
+
+          <button class="btn btn-primary" id="playText" type="button">
+            Play
+          </button>
+
+          <button class="btn" id="clearText" type="button">
+            Clear
+          </button>
+
+          <button class="btn" id="textToPattern" type="button">
+            Convert To Patterns
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- ========================================= -->
+      <!-- PATTERN PANEL -->
+      <!-- ========================================= -->
+
+      <section class="panel" id="panelPatterns">
+
+        <div class="panel-header">
+
+          <div class="panel-title">
+            Patterns
+          </div>
+
+          <div class="panel-buttons">
+
+            <button class="btn" id="importPattern" type="button">
+              Import Patterns
+            </button>
+
+            <button class="btn" id="exportPatternBtn" type="button">
+              Export Patterns
+            </button>
+
+          </div>
+
+        </div>
+
+        <textarea id="patternArea" spellcheck="false" placeholder="Enter Morse code here..."></textarea>
+
+        <div class="panel-footer">
+
+          <button class="btn btn-primary" id="playPatterns" type="button">
+            Play
+          </button>
+
+          <button class="btn" id="clearPattern" type="button">
+            Clear
+          </button>
+
+          <button class="btn" id="patternToText" type="button">
+            Convert To Characters
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- ========================================= -->
+  <!-- FILE INPUT -->
+  <!-- ========================================= -->
+
+  <input type="file" id="fileInput" accept=".txt">
+
+  <!-- ========================================= -->
+  <!-- JAVASCRIPT STARTS BELOW -->
+  <!-- ========================================= -->
+
+  <script>
+    /* ==========================================================
+   MORSE TABLES
+   ========================================================== */
+    const MORSE = {
+      "A": ".-",
+      "B": "-...",
+      "C": "-.-.",
+      "D": "-..",
+      "E": ".",
+      "F": "..-.",
+      "G": "--.",
+      "H": "....",
+      "I": "..",
+      "J": ".---",
+      "K": "-.-",
+      "L": ".-..",
+      "M": "--",
+      "N": "-.",
+      "O": "---",
+      "P": ".--.",
+      "Q": "--.-",
+      "R": ".-.",
+      "S": "...",
+      "T": "-",
+      "U": "..-",
+      "V": "...-",
+      "W": ".--",
+      "X": "-..-",
+      "Y": "-.--",
+      "Z": "--..",
+      "0": "-----",
+      "1": ".----",
+      "2": "..---",
+      "3": "...--",
+      "4": "....-",
+      "5": ".....",
+      "6": "-....",
+      "7": "--...",
+      "8": "---..",
+      "9": "----.",
+      ".": ".-.-.-",
+      ",": "--..--",
+      "?": "..--..",
+      "'": ".----.",
+      "!": "-.-.--",
+      "/": "-..-.",
+      "(": "-.--.",
+      ")": "-.--.-",
+      "&": ".-...",
+      ":": "---...",
+      ";": "-.-.-.",
+      "=": "-...-",
+      "+": ".-.-.",
+      "-": "-....-",
+      "_": "..--.-",
+      "\"": ".-..-.",
+      "$": "...-..-",
+      "@": ".--.-."
+    };
+    const REVERSE = {};
+    for (const key in MORSE) {
+      REVERSE[MORSE[key]] = key;
+    }
+    /* ==========================================================
+       DOM REFERENCES
+       ========================================================== */
+    const textArea =
+      document.getElementById("textArea");
+    const patternArea =
+      document.getElementById("patternArea");
+    const led =
+      document.getElementById("led");
+    const wpmInput =
+      document.getElementById("wpm");
+    const freqInput =
+      document.getElementById("freq");
+    const letterGapInput =
+      document.getElementById("letterGap");
+    const wordGapInput =
+      document.getElementById("wordGap");
+    const volumeSlider =
+      document.getElementById("volumeSlider");
+    const fontSlider =
+      document.getElementById("fontSlider");
+    const volValue =
+      document.getElementById("volValue");
+    const fontValue =
+      document.getElementById("fontValue");
+    const btnPlayPauseGlobal =
+      document.getElementById(
+        "btnPlayPauseGlobal"
+      );
+    const btnStop =
+      document.getElementById(
+        "btnStop"
+      );
+    /* FIXED */
+    const fileInput =
+      document.getElementById(
+        "fileInput"
+      );
+    /* ==========================================================
+       PLAYBACK STATE
+       ========================================================== */
+    let isPlaying = false;
+    let isPaused = false;
+    /* active mode */
+    let currentMode = null;
+    /* remembers last played source */
+    let lastMode = "text";
+    let resumeState = null;
+    let scheduledTimeouts = [];
+    /* ==========================================================
+       AUDIO OBJECTS
+       ========================================================== */
+    let audioContext = null;
+    let gainNode = null;
+    let filterNode = null;
+    let oscillator = null;
+    /* ==========================================================
+       AUDIO INITIALIZATION
+       ========================================================== */
+    async function ensureAudioContext() {
+      if (
+        !window._morseAudioContext
+      ) {
+        window._morseAudioContext =
+          new(
+            window.AudioContext ||
+            window.webkitAudioContext
+          )();
+      }
+      audioContext =
+        window._morseAudioContext;
+      /* FIXED FOR MOBILE BROWSERS */
+      if (
+        audioContext.state ===
+        "suspended"
+      ) {
+        try {
+          await audioContext.resume();
+        } catch (error) {
+          console.warn(
+            "Audio resume failed",
+            error
+          );
+        }
+      }
+      if (!gainNode) {
+        gainNode =
+          audioContext.createGain();
+        filterNode =
+          audioContext.createBiquadFilter();
+        filterNode.type =
+          "bandpass";
+        filterNode.frequency.value =
+          650;
+        filterNode.Q.value =
+          10;
+        gainNode.connect(
+          filterNode
+        );
+        filterNode.connect(
+          audioContext.destination
+        );
+        gainNode.gain.value = 0;
+      }
+      updateAudioSettings();
+    }
+    /* ==========================================================
+       LIVE AUDIO SETTINGS
+       ========================================================== */
+    function updateAudioSettings() {
+      if (!filterNode) {
+        return;
+      }
+      const frequency =
+        Math.max(
+          100,
+          Math.min(
+            2000,
+            Number(freqInput.value)
+          )
+        );
+      filterNode.frequency.value =
+        frequency;
+      if (gainNode) {
+        gainNode.gain.value =
+          Number(
+            volumeSlider.value
+          );
+      }
+    }
+    /* ==========================================================
+       START TONE
+       ========================================================== */
+    async function startTone() {
+      await ensureAudioContext();
+      stopTone();
+      oscillator =
+        audioContext.createOscillator();
+      oscillator.type =
+        "sine";
+      oscillator.frequency.value =
+        Math.max(
+          100,
+          Number(freqInput.value) || 650
+        );
+      oscillator.connect(
+        gainNode
+      );
+      gainNode.gain.value =
+        Number(
+          volumeSlider.value
+        );
+      oscillator.start();
+      led.classList.add("on");
+    }
+    /* ==========================================================
+       STOP TONE
+       ========================================================== */
+    function stopTone() {
+      led.classList.remove("on");
+      if (!oscillator) {
+        return;
+      }
+      try {
+        oscillator.stop();
+      } catch (error) {}
+      try {
+        oscillator.disconnect();
+      } catch (error) {}
+      oscillator = null;
+    }
+    /* ==========================================================
+       CLEAR ALL TIMEOUTS
+       ========================================================== */
+    function clearScheduled() {
+      for (
+        const id of scheduledTimeouts
+      ) {
+        clearTimeout(id);
+      }
+      scheduledTimeouts = [];
+    }
+    /* ==========================================================
+       STOP PLAYBACK
+       ========================================================== */
+    function stopPlaying() {
+      clearScheduled();
+      stopTone();
+      isPlaying = false;
+      isPaused = false;
+      currentMode = null;
+      resumeState = null;
+      btnPlayPauseGlobal.innerHTML =
+        '<span class="btn-icon">▶</span> Play';
+    }
+    /* ==========================================================
+       PAUSE PLAYBACK
+       ========================================================== */
+    function pausePlaying() {
+      clearScheduled();
+      stopTone();
+      isPlaying = false;
+      isPaused = true;
+      btnPlayPauseGlobal.innerHTML =
+        '<span class="btn-icon">▶</span> Resume';
+    }
+    /* ==========================================================
+       HIGHLIGHT CHARACTER
+       ========================================================== */
+    function highlightChar(area, index) {
+      if (index < 0) {
+        return;
+      }
+      if (index >= area.value.length) {
+        return;
+      }
+      area.focus();
+      area.setSelectionRange(
+        index,
+        index + 1
+      );
+      scrollToSelection(area);
+    }
+    /* ==========================================================
+       SCROLL FOLLOW
+       MOBILE/TABLET SAFE
+       ========================================================== */
+    function scrollToSelection(element) {
+      requestAnimationFrame(() => {
+        const start =
+          element.selectionStart;
+        const beforeText =
+          element.value.substring(
+            0,
+            start
+          );
+        const mirror =
+          document.createElement(
+            "div"
+          );
+        const styles =
+          getComputedStyle(
+            element
+          );
+        mirror.style.position =
+          "absolute";
+        mirror.style.visibility =
+          "hidden";
+        mirror.style.left =
+          "-9999px";
+        mirror.style.top =
+          "-9999px";
+        mirror.style.whiteSpace =
+          "pre-wrap";
+        mirror.style.wordWrap =
+          "break-word";
+        mirror.style.overflowWrap =
+          "break-word";
+        mirror.style.width =
+          element.clientWidth + "px";
+        mirror.style.fontFamily =
+          styles.fontFamily;
+        mirror.style.fontSize =
+          styles.fontSize;
+        mirror.style.lineHeight =
+          styles.lineHeight;
+        mirror.style.padding =
+          styles.padding;
+        mirror.style.border =
+          styles.border;
+        mirror.textContent =
+          beforeText;
+        document.body.appendChild(
+          mirror
+        );
+        const positionY =
+          mirror.offsetHeight;
+        document.body.removeChild(
+          mirror
+        );
+        element.scrollTo({
+          top: positionY -
+            element.clientHeight / 2,
+          behavior: "smooth"
+        });
+      });
+    }
+    /* ==========================================================
+       LIVE SETTINGS
+       ========================================================== */
+    volumeSlider.addEventListener(
+      "input",
+      () => {
+        const value =
+          Number(
+            volumeSlider.value
+          ).toFixed(2);
+        volValue.textContent =
+          value;
+        updateAudioSettings();
+      }
+    );
+    fontSlider.addEventListener(
+      "input",
+      () => {
+        const size =
+          `${fontSlider.value}px`;
+        textArea.style.fontSize =
+          size;
+        patternArea.style.fontSize =
+          size;
+        fontValue.textContent =
+          size;
+      }
+    );
+    freqInput.addEventListener(
+      "input",
+      updateAudioSettings
+    );
+    /* ==========================================================
+       TEXT → MORSE
+       ========================================================== */
+    function textToPatterns(text) {
+      if (!text) {
+        return "";
+      }
+      const result = [];
+      for (const ch of text) {
+        if (ch === " ") {
+          result.push("/");
+          continue;
+        }
+        const code =
+          MORSE[
+            ch.toUpperCase()
+          ];
+        if (code) {
+          result.push(code);
+        }
+      }
+      return result.join(" ");
+    }
+    /* ==========================================================
+       MORSE → TEXT
+       ========================================================== */
+    function patternsToText(patternText) {
+      const cleaned =
+        patternText.trim();
+      if (!cleaned) {
+        return "";
+      }
+      const tokens =
+        cleaned.split(/\s+/);
+      const output = [];
+      for (const token of tokens) {
+        if (token === "/") {
+          output.push(" ");
+          continue;
+        }
+        output.push(
+          REVERSE[token] || ""
+        );
+      }
+      return output.join("");
+    }
+    /* ==========================================================
+       CONVERSION BUTTONS
+       ========================================================== */
+    document
+      .getElementById(
+        "textToPattern"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          patternArea.value =
+            textToPatterns(
+              textArea.value
+            );
+        }
+      );
+    document
+      .getElementById(
+        "patternToText"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          textArea.value =
+            patternsToText(
+              patternArea.value
+            );
+        }
+      );
+    /* ==========================================================
+       CLEAR BUTTONS
+       ========================================================== */
+    document
+      .getElementById(
+        "clearText"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          textArea.value = "";
+          textArea.focus();
+        }
+      );
+    document
+      .getElementById(
+        "clearPattern"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          patternArea.value = "";
+          patternArea.focus();
+        }
+      );
+    /* ==========================================================
+       EXPORT
+       ========================================================== */
+    function exportText(
+      fileName,
+      content
+    ) {
+      const blob =
+        new Blob(
+          [content], {
+            type: "text/plain;charset=utf-8"
+          }
+        );
+      const url =
+        URL.createObjectURL(
+          blob
+        );
+      const anchor =
+        document.createElement(
+          "a"
+        );
+      anchor.href = url;
+      anchor.download =
+        fileName;
+      document.body.appendChild(
+        anchor
+      );
+      anchor.click();
+      document.body.removeChild(
+        anchor
+      );
+      URL.revokeObjectURL(
+        url
+      );
+    }
+    document
+      .getElementById(
+        "exportTextBtn"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          exportText(
+            "text.txt",
+            textArea.value
+          );
+        }
+      );
+    document
+      .getElementById(
+        "exportPatternBtn"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          exportText(
+            "patterns.txt",
+            patternArea.value
+          );
+        }
+      );
+    /* ==========================================================
+       IMPORT
+       ========================================================== */
+    let importMode = null;
+    document
+      .getElementById(
+        "importText"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          importMode = "text";
+          fileInput.value = "";
+          fileInput.click();
+        }
+      );
+    document
+      .getElementById(
+        "importPattern"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          importMode = "pattern";
+          fileInput.value = "";
+          fileInput.click();
+        }
+      );
+    fileInput.addEventListener(
+      "change",
+      event => {
+        const file =
+          event.target.files[0];
+        if (!file) {
+          return;
+        }
+        const reader =
+          new FileReader();
+        reader.onload =
+          () => {
+            const content =
+              String(
+                reader.result
+              );
+            if (
+              importMode ===
+              "text"
+            ) {
+              textArea.value =
+                content;
+            } else {
+              patternArea.value =
+                content;
+            }
+          };
+        reader.readAsText(
+          file
+        );
+      }
+    );
+    /* ==========================================================
+       HELPERS
+       ========================================================== */
+    function getDotDuration() {
+      const wpm =
+        Math.max(
+          5,
+          Number(
+            wpmInput.value
+          ) || 20
+        );
+      return 1200 / wpm;
+    }
+
+    function updatePlayButton(
+      text,
+      icon
+    ) {
+      btnPlayPauseGlobal.innerHTML =
+        `<span class="btn-icon">${icon}</span> ${text}`;
+    }
+    /* ==========================================================
+       TEXT PLAYBACK
+       ========================================================== */
+    function playText(
+      text,
+      options = {},
+      resume = null
+    ) {
+      if (!text.length) {
+        return;
+      }
+      stopPlaying();
+      const dotMs =
+        getDotDuration();
+      const dashMs =
+        dotMs * 3;
+      const intraCharGap =
+        dotMs;
+      const interLetterGap =
+        dotMs * 3 *
+        Math.max(
+          0.7,
+          Number(
+            letterGapInput.value
+          ) || 1
+        );
+      const interWordGap =
+        dotMs *
+        Math.max(
+          7,
+          Number(
+            wordGapInput.value
+          ) || 7
+        );
+      currentMode = "text";
+      lastMode = "text";
+      isPlaying = true;
+      isPaused = false;
+      updatePlayButton(
+        "Pause",
+        "❚❚"
+      );
+      let startIndex =
+        resume?.charIndex ?? 0;
+      let timeline = 0;
+      for (
+        let i = startIndex; i < text.length; i++
+      ) {
+        const character =
+          text[i];
+        /* ---------- HIGHLIGHT ---------- */
+        if (options.highlight) {
+          const highlightTimer =
+            setTimeout(() => {
+              if (!isPlaying) {
+                return;
+              }
+              highlightChar(
+                textArea,
+                i
+              );
+              resumeState = {
+                mode: "text",
+                charIndex: i
+              };
+            }, timeline);
+          scheduledTimeouts.push(
+            highlightTimer
+          );
+        }
+        /* ---------- SPACE ---------- */
+        if (character === " ") {
+          timeline +=
+            interWordGap;
+          continue;
+        }
+        const morse =
+          MORSE[
+            character.toUpperCase()
+          ];
+        if (!morse) {
+          continue;
+        }
+        /* ---------- DOTS / DASHES ---------- */
+        for (
+          let j = 0; j < morse.length; j++
+        ) {
+          const symbol =
+            morse[j];
+          const duration =
+            symbol === "." ?
+            dotMs :
+            dashMs;
+          const toneStart =
+            setTimeout(
+              () => {
+                if (
+                  !isPlaying ||
+                  isPaused
+                ) {
+                  return;
+                }
+                startTone();
+              },
+              timeline
+            );
+          const toneStop =
+            setTimeout(
+              () => {
+                stopTone();
+              },
+              timeline +
+              duration
+            );
+          scheduledTimeouts.push(
+            toneStart,
+            toneStop
+          );
+          timeline +=
+            duration;
+          if (
+            j <
+            morse.length - 1
+          ) {
+            timeline +=
+              intraCharGap;
+          }
+        }
+        timeline +=
+          interLetterGap;
+      }
+      const endTimer =
+        setTimeout(
+          () => {
+            stopPlaying();
+          },
+          timeline + 100
+        );
+      scheduledTimeouts.push(
+        endTimer
+      );
+    }
+    /* ==========================================================
+       PLAY TEXT BUTTON
+       ========================================================== */
+    document
+      .getElementById(
+        "playText"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          if (
+            !textArea.value.trim()
+          ) {
+            return;
+          }
+          playText(
+            textArea.value, {
+              highlight: true
+            }
+          );
+        }
+      );
+    /* ==========================================================
+   PATTERN PLAYBACK
+   ========================================================== */
+    function playPatterns(
+      patternText,
+      options = {},
+      resume = null
+    ) {
+      if (
+        !patternText ||
+        !patternText.trim()
+      ) {
+        return;
+      }
+      stopPlaying();
+      const dotMs =
+        getDotDuration();
+      const dashMs =
+        dotMs * 3;
+      const intraCharGap =
+        dotMs;
+      const interLetterGap =
+        dotMs * 3 *
+        Math.max(
+          0.7,
+          Number(
+            letterGapInput.value
+          ) || 1
+        );
+      const interWordGap =
+        dotMs *
+        Math.max(
+          7,
+          Number(
+            wordGapInput.value
+          ) || 7
+        );
+      const tokens =
+        patternText
+        .trim()
+        .split(/\s+/);
+      currentMode =
+        "patterns";
+      lastMode =
+        "patterns";
+      isPlaying = true;
+      isPaused = false;
+      updatePlayButton(
+        "Pause",
+        "❚❚"
+      );
+      let startIndex =
+        resume?.index ?? 0;
+      let timeline = 0;
+      for (
+        let i = startIndex; i < tokens.length; i++
+      ) {
+        const token =
+          tokens[i];
+        /* ---------- HIGHLIGHT ---------- */
+        if (options.highlight) {
+          const highlightTimer =
+            setTimeout(
+              () => {
+                if (
+                  !isPlaying
+                ) {
+                  return;
+                }
+                const text =
+                  patternArea.value;
+                let count = 0;
+                let position = -1;
+                const regex =
+                  /\S+/g;
+                let match;
+                while (
+                  (match =
+                    regex.exec(
+                      text
+                    )) !== null
+                ) {
+                  if (
+                    count === i
+                  ) {
+                    position =
+                      match.index;
+                    break;
+                  }
+                  count++;
+                }
+                if (
+                  position >= 0
+                ) {
+                  patternArea.focus();
+                  patternArea.selectionStart =
+                    position;
+                  patternArea.selectionEnd =
+                    position +
+                    token.length;
+                  scrollToSelection(
+                    patternArea
+                  );
+                  resumeState = {
+                    mode: "patterns",
+                    index: i
+                  };
+                }
+              },
+              timeline
+            );
+          scheduledTimeouts.push(
+            highlightTimer
+          );
+        }
+        /* ---------- WORD GAP ---------- */
+        if (token === "/") {
+          timeline +=
+            interWordGap;
+          continue;
+        }
+        /* ---------- SYMBOLS ---------- */
+        for (
+          let j = 0; j < token.length; j++
+        ) {
+          const symbol =
+            token[j];
+          const duration =
+            symbol === "." ?
+            dotMs :
+            dashMs;
+          const toneStart =
+            setTimeout(
+              () => {
+                if (
+                  !isPlaying ||
+                  isPaused
+                ) {
+                  return;
+                }
+                startTone();
+              },
+              timeline
+            );
+          const toneStop =
+            setTimeout(
+              () => {
+                stopTone();
+              },
+              timeline +
+              duration
+            );
+          scheduledTimeouts.push(
+            toneStart,
+            toneStop
+          );
+          timeline +=
+            duration;
+          if (
+            j <
+            token.length - 1
+          ) {
+            timeline +=
+              intraCharGap;
+          }
+        }
+        timeline +=
+          interLetterGap;
+      }
+      const endTimer =
+        setTimeout(
+          () => {
+            stopPlaying();
+          },
+          timeline + 100
+        );
+      scheduledTimeouts.push(
+        endTimer
+      );
+    }
+    /* ==========================================================
+       PLAY PATTERN BUTTON
+       ========================================================== */
+    document
+      .getElementById(
+        "playPatterns"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          if (
+            !patternArea
+            .value
+            .trim()
+          ) {
+            return;
+          }
+          playPatterns(
+            patternArea.value, {
+              highlight: true
+            }
+          );
+        }
+      );
+    /* ==========================================================
+   RESUME PLAYBACK
+   ========================================================== */
+    function resumePlaying() {
+      if (!isPaused) {
+        return;
+      }
+      if (!resumeState) {
+        return;
+      }
+      if (
+        resumeState.mode === "text"
+      ) {
+        playText(
+          textArea.value, {
+            highlight: true
+          },
+          resumeState
+        );
+        return;
+      }
+      if (
+        resumeState.mode ===
+        "patterns"
+      ) {
+        playPatterns(
+          patternArea.value, {
+            highlight: true
+          },
+          resumeState
+        );
+      }
+    }
+    /* ==========================================================
+       GLOBAL PLAY
+       ========================================================== */
+    function startLastSource() {
+      if (
+        lastMode === "patterns"
+      ) {
+        if (
+          patternArea.value.trim()
+        ) {
+          playPatterns(
+            patternArea.value, {
+              highlight: true
+            }
+          );
+          return;
+        }
+      }
+      if (
+        textArea.value.trim()
+      ) {
+        playText(
+          textArea.value, {
+            highlight: true
+          }
+        );
+      }
+    }
+    /* ==========================================================
+       GLOBAL PLAY / PAUSE
+       ========================================================== */
+    btnPlayPauseGlobal.addEventListener(
+      "click",
+      () => {
+        /* ---------- PAUSE ---------- */
+        if (isPlaying) {
+          pausePlaying();
+          return;
+        }
+        /* ---------- RESUME ---------- */
+        if (isPaused) {
+          resumePlaying();
+          return;
+        }
+        /* ---------- START ---------- */
+        startLastSource();
+      }
+    );
+    /* ==========================================================
+       STOP BUTTON
+       ========================================================== */
+    btnStop.addEventListener(
+      "click",
+      () => {
+        stopPlaying();
+        textArea.blur();
+        patternArea.blur();
+      }
+    );
+    /* ==========================================================
+       BUTTON STATE HELPERS
+       ========================================================== */
+    function disablePlaybackButtons() {
+      btnPlayPauseGlobal.disabled =
+        true;
+      btnStop.disabled =
+        true;
+    }
+
+    function enablePlaybackButtons() {
+      btnPlayPauseGlobal.disabled =
+        false;
+      btnStop.disabled =
+        false;
+    }
+    /* ==========================================================
+       SAFE STOP
+       ========================================================== */
+    window.addEventListener(
+      "beforeunload",
+      () => {
+        stopPlaying();
+        try {
+          if (audioContext) {
+            audioContext.close();
+          }
+        } catch (error) {
+          console.warn(error);
+        }
+      }
+    );
+    /* ==========================================================
+       AUTO STOP IF TAB HIDDEN
+       ========================================================== */
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (
+          document.hidden &&
+          isPlaying
+        ) {
+          pausePlaying();
+        }
+      }
+    );
+    /* ==========================================================
+       TOUCH SUPPORT
+       ========================================================== */
+    [
+      textArea,
+      patternArea
+    ].forEach(control => {
+      control.addEventListener(
+        "touchstart",
+        () => {}, {
+          passive: true
+        }
+      );
+    });
+    /* ==========================================================
+       PLAYBACK STATUS HELPERS
+       ========================================================== */
+    function updateStatusPlaying() {
+      updatePlayButton(
+        "Pause",
+        "❚❚"
+      );
+    }
+
+    function updateStatusPaused() {
+      updatePlayButton(
+        "Resume",
+        "▶"
+      );
+    }
+
+    function updateStatusStopped() {
+      updatePlayButton(
+        "Play",
+        "▶"
+      );
+    }
+    /* ==========================================================
+       KEYBOARD SHORTCUTS
+       ========================================================== */
+    /*
+        SPACE
+        Play / Pause
+
+        ESC
+        Stop
+
+        CTRL+ENTER
+        Convert Text -> Morse
+
+        CTRL+SHIFT+ENTER
+        Convert Morse -> Text
+    */
+    document.addEventListener(
+      "keydown",
+      event => {
+        const activeTag =
+          document.activeElement
+          ?.tagName;
+        const editingText =
+          activeTag ===
+          "TEXTAREA";
+        /* ---------- ESC ---------- */
+        if (
+          event.key === "Escape"
+        ) {
+          event.preventDefault();
+          stopPlaying();
+          return;
+        }
+        /* ---------- SPACE ---------- */
+        if (
+          event.code === "Space" &&
+          !editingText
+        ) {
+          event.preventDefault();
+          btnPlayPauseGlobal.click();
+          return;
+        }
+        /* ---------- CTRL+ENTER ---------- */
+        if (
+          event.ctrlKey &&
+          event.key === "Enter" &&
+          !event.shiftKey
+        ) {
+          event.preventDefault();
+          patternArea.value =
+            textToPatterns(
+              textArea.value
+            );
+          return;
+        }
+        /* ---------- CTRL+SHIFT+ENTER ---------- */
+        if (
+          event.ctrlKey &&
+          event.shiftKey &&
+          event.key === "Enter"
+        ) {
+          event.preventDefault();
+          textArea.value =
+            patternsToText(
+              patternArea.value
+            );
+        }
+      }
+    );
+    /* ==========================================================
+       INPUT VALIDATION
+       ========================================================== */
+    function clampInputs() {
+      wpmInput.value =
+        Math.max(
+          5,
+          Math.min(
+            60,
+            Number(
+              wpmInput.value
+            ) || 20
+          )
+        );
+      freqInput.value =
+        Math.max(
+          100,
+          Math.min(
+            2000,
+            Number(
+              freqInput.value
+            ) || 650
+          )
+        );
+      letterGapInput.value =
+        Math.max(
+          0.7,
+          Math.min(
+            10,
+            Number(
+              letterGapInput.value
+            ) || 1
+          )
+        );
+      wordGapInput.value =
+        Math.max(
+          7,
+          Math.min(
+            35,
+            Number(
+              wordGapInput.value
+            ) || 7
+          )
+        );
+    }
+    [
+      wpmInput,
+      freqInput,
+      letterGapInput,
+      wordGapInput
+    ].forEach(control => {
+      control.addEventListener(
+        "change",
+        clampInputs
+      );
+    });
+    /* ==========================================================
+       INITIALIZE UI
+       ========================================================== */
+    function initializeUI() {
+      clampInputs();
+      volValue.textContent =
+        Number(
+          volumeSlider.value
+        ).toFixed(2);
+      fontValue.textContent =
+        `${fontSlider.value}px`;
+      textArea.style.fontSize =
+        `${fontSlider.value}px`;
+      patternArea.style.fontSize =
+        `${fontSlider.value}px`;
+      updateStatusStopped();
+    }
+    initializeUI();
+    /* ==========================================================
+       OPTIONAL STARTUP EXAMPLE
+       ========================================================== */
+    /*
+    textArea.value =
+    "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG";
+    */
+    /* ==========================================================
+       END OF APPLICATION
+       ========================================================== */
+  </script>
+
+</body>
+
+</html>
